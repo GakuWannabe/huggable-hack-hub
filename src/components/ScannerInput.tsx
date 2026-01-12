@@ -16,7 +16,23 @@ export function ScannerInput({ onScan, disabled }: ScannerInputProps) {
   useEffect(() => {
     // Auto-focus on mount
     inputRef.current?.focus();
-  }, []);
+    
+    // Aggressively maintain focus - keep checking and refocusing
+    const focusInterval = setInterval(() => {
+      if (!disabled && inputRef.current && document.activeElement !== inputRef.current) {
+        inputRef.current.focus();
+      }
+    }, 100);
+    
+    return () => clearInterval(focusInterval);
+  }, [disabled]);
+
+  const handleBlur = () => {
+    // Immediately refocus when blur happens (unless disabled)
+    if (!disabled) {
+      setTimeout(() => inputRef.current?.focus(), 10);
+    }
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && value.trim()) {
@@ -44,6 +60,7 @@ export function ScannerInput({ onScan, disabled }: ScannerInputProps) {
         value={value}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={handleKeyDown}
+        onBlur={handleBlur}
         placeholder="Scan QR code here... (scanner will auto-submit on Enter)"
         className={`pl-10 h-14 text-lg font-mono transition-all duration-300 ${isActive ? 'ring-2 ring-primary ring-offset-2' : ''}`}
         disabled={disabled}
