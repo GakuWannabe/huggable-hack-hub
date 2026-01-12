@@ -25,7 +25,11 @@ export function ScannerInput({ onScan, disabled }: ScannerInputProps) {
       onScan(parsed);
       setValue('');
       setIsActive(true);
-      setTimeout(() => setIsActive(false), 300);
+      setTimeout(() => {
+        setIsActive(false);
+        // Refocus input after scan animation
+        inputRef.current?.focus();
+      }, 300);
     }
   };
 
