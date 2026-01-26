@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Download, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Download, CheckCircle, FileText } from 'lucide-react';
 import { useCountingSessions, useCompleteSession } from '@/hooks/useCountingSessions';
 import { useScannedItems, useAddScannedItem, useDeleteScannedItem } from '@/hooks/useScannedItems';
 import { ScannerInput } from '@/components/ScannerInput';
@@ -9,6 +9,7 @@ import { SummaryStats } from '@/components/SummaryStats';
 import { ScannedItemsTable } from '@/components/ScannedItemsTable';
 import { DuplicateDialog } from '@/components/DuplicateDialog';
 import { exportToExcel } from '@/lib/exportToExcel';
+import { exportForPrime } from '@/lib/exportForPrime';
 import { useToast } from '@/hooks/use-toast';
 import type { ParsedQRData } from '@/lib/parseQRCode';
 
@@ -60,6 +61,10 @@ export default function CountingSession() {
         gross_weight: data.grossWeight,
         net_weight: data.netWeight,
         pieces: data.pieces,
+        purity: data.purity,
+        making_charges: data.makingCharges,
+        charge_type: data.chargeType,
+        vendor: data.vendor,
       });
 
       toast({
@@ -123,6 +128,22 @@ export default function CountingSession() {
     });
   };
 
+  const handleExportForPrime = () => {
+    if (items.length === 0) {
+      toast({
+        title: 'No Items',
+        description: 'There are no items to export',
+        variant: 'destructive',
+      });
+      return;
+    }
+    exportForPrime(items, session?.name || 'inventory');
+    toast({
+      title: 'Prime Export Complete',
+      description: 'The tag data has been downloaded as a text file',
+    });
+  };
+
   const handleComplete = async () => {
     if (!sessionId) return;
     
@@ -170,6 +191,10 @@ export default function CountingSession() {
               </div>
             </div>
             <div className="flex items-center gap-2">
+              <Button variant="outline" onClick={handleExportForPrime}>
+                <FileText className="h-4 w-4 mr-2" />
+                Export for Prime
+              </Button>
               <Button variant="outline" onClick={handleExport}>
                 <Download className="h-4 w-4 mr-2" />
                 Export CSV

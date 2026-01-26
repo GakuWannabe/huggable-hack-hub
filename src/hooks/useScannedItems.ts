@@ -8,6 +8,10 @@ export interface ScannedItem {
   gross_weight: number;
   net_weight: number;
   pieces: number;
+  purity: string;
+  making_charges: number;
+  charge_type: string;
+  vendor: string;
   scanned_at: string;
 }
 
