@@ -40,31 +40,43 @@ export type Database = {
       }
       scanned_items: {
         Row: {
+          charge_type: string | null
           gross_weight: number
           id: string
+          making_charges: number | null
           net_weight: number
           pieces: number
+          purity: string | null
           scanned_at: string
           session_id: string
           tag_number: string
+          vendor: string | null
         }
         Insert: {
+          charge_type?: string | null
           gross_weight: number
           id?: string
+          making_charges?: number | null
           net_weight: number
           pieces?: number
+          purity?: string | null
           scanned_at?: string
           session_id: string
           tag_number: string
+          vendor?: string | null
         }
         Update: {
+          charge_type?: string | null
           gross_weight?: number
           id?: string
+          making_charges?: number | null
           net_weight?: number
           pieces?: number
+          purity?: string | null
           scanned_at?: string
           session_id?: string
           tag_number?: string
+          vendor?: string | null
         }
         Relationships: [
           {
