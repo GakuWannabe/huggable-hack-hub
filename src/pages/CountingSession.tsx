@@ -220,7 +220,12 @@ export default function CountingSession() {
                 <Download className="h-4 w-4 mr-2" />
                 Export CSV
               </Button>
-              {!isCompleted && (
+              {isCompleted ? (
+                <Button variant="default" onClick={handleReopen}>
+                  <Play className="h-4 w-4 mr-2" />
+                  Continue Session
+                </Button>
+              ) : (
                 <Button variant="secondary" onClick={handleComplete}>
                   <CheckCircle className="h-4 w-4 mr-2" />
                   Complete
