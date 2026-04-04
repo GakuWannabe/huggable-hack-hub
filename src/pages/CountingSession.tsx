@@ -1,8 +1,8 @@
 import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Download, CheckCircle, FileText } from 'lucide-react';
-import { useCountingSessions, useCompleteSession } from '@/hooks/useCountingSessions';
+import { ArrowLeft, Download, CheckCircle, FileText, Play } from 'lucide-react';
+import { useCountingSessions, useCompleteSession, useReopenSession } from '@/hooks/useCountingSessions';
 import { useScannedItems, useAddScannedItem, useDeleteScannedItem } from '@/hooks/useScannedItems';
 import { ScannerInput } from '@/components/ScannerInput';
 import { SummaryStats } from '@/components/SummaryStats';
@@ -28,6 +28,7 @@ export default function CountingSession() {
   const addItem = useAddScannedItem();
   const deleteItem = useDeleteScannedItem();
   const completeSession = useCompleteSession();
+  const reopenSession = useReopenSession();
 
   const handleScan = useCallback((data: ParsedQRData | null) => {
     if (!data || !sessionId) {
@@ -164,6 +165,26 @@ export default function CountingSession() {
     }
   };
 
+  const handleReopen = async () => {
+    if (!sessionId) return;
+    
+    if (window.confirm('Reopen this session to continue scanning?')) {
+      try {
+        await reopenSession.mutateAsync(sessionId);
+        toast({
+          title: 'Session Reopened',
+          description: 'You can now continue scanning items',
+        });
+      } catch (error) {
+        toast({
+          title: 'Error',
+          description: 'Failed to reopen session',
+          variant: 'destructive',
+        });
+      }
+    }
+  };
+
   if (!session) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -199,7 +220,12 @@ export default function CountingSession() {
                 <Download className="h-4 w-4 mr-2" />
                 Export CSV
               </Button>
-              {!isCompleted && (
+              {isCompleted ? (
+                <Button variant="default" onClick={handleReopen}>
+                  <Play className="h-4 w-4 mr-2" />
+                  Continue Session
+                </Button>
+              ) : (
                 <Button variant="secondary" onClick={handleComplete}>
                   <CheckCircle className="h-4 w-4 mr-2" />
                   Complete

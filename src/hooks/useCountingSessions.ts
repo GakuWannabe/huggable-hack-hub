@@ -62,6 +62,24 @@ export function useCompleteSession() {
   });
 }
 
+export function useReopenSession() {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async (sessionId: string) => {
+      const { error } = await supabase
+        .from('counting_sessions')
+        .update({ status: 'active', completed_at: null })
+        .eq('id', sessionId);
+      
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['counting-sessions'] });
+    },
+  });
+}
+
 export function useDeleteSession() {
   const queryClient = useQueryClient();
   
