@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Download, CheckCircle, FileText } from 'lucide-react';
-import { useCountingSessions, useCompleteSession } from '@/hooks/useCountingSessions';
+import { useCountingSessions, useCompleteSession, useReopenSession } from '@/hooks/useCountingSessions';
 import { useScannedItems, useAddScannedItem, useDeleteScannedItem } from '@/hooks/useScannedItems';
 import { ScannerInput } from '@/components/ScannerInput';
 import { SummaryStats } from '@/components/SummaryStats';
