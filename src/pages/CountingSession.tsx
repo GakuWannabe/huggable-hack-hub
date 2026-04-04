@@ -165,6 +165,26 @@ export default function CountingSession() {
     }
   };
 
+  const handleReopen = async () => {
+    if (!sessionId) return;
+    
+    if (window.confirm('Reopen this session to continue scanning?')) {
+      try {
+        await reopenSession.mutateAsync(sessionId);
+        toast({
+          title: 'Session Reopened',
+          description: 'You can now continue scanning items',
+        });
+      } catch (error) {
+        toast({
+          title: 'Error',
+          description: 'Failed to reopen session',
+          variant: 'destructive',
+        });
+      }
+    }
+  };
+
   if (!session) {
     return (
       <div className="min-h-screen flex items-center justify-center">
