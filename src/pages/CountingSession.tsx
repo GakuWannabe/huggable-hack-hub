@@ -28,6 +28,7 @@ export default function CountingSession() {
   const addItem = useAddScannedItem();
   const deleteItem = useDeleteScannedItem();
   const completeSession = useCompleteSession();
+  const reopenSession = useReopenSession();
 
   const handleScan = useCallback((data: ParsedQRData | null) => {
     if (!data || !sessionId) {
