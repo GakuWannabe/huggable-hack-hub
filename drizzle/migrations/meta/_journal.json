@@ -15,6 +15,13 @@
       "when": 1796654000000,
       "tag": "0001_reopen_public_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796655649319,
+      "tag": "0002_reopen_access_without_signin",
+      "breakpoints": true
     }
   ]
 }
