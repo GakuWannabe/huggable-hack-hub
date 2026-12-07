@@ -8,6 +8,9 @@ import { ScannerInput } from '@/components/ScannerInput';
 import { SummaryStats } from '@/components/SummaryStats';
 import { ScannedItemsTable } from '@/components/ScannedItemsTable';
 import { DuplicateDialog } from '@/components/DuplicateDialog';
+import { ErpComparison } from '@/components/ErpComparison';
+import { useErpStock } from '@/hooks/useErpStock';
+import { checkScanAgainstStock } from '@/lib/erpStock';
 import { exportToExcel } from '@/lib/exportToExcel';
 import { exportForPrime } from '@/lib/exportForPrime';
 import { useToast } from '@/hooks/use-toast';
@@ -29,6 +32,7 @@ export default function CountingSession() {
   const deleteItem = useDeleteScannedItem();
   const completeSession = useCompleteSession();
   const reopenSession = useReopenSession();
+  const { stock, index: stockIndex, setStock } = useErpStock(sessionId || '');
 
   const handleScan = useCallback((data: ParsedQRData | null) => {
     if (!data || !sessionId) {
@@ -50,7 +54,7 @@ export default function CountingSession() {
     }
 
     addItemToSession(data);
-  }, [items, sessionId]);
+  }, [items, sessionId, stockIndex]);
 
   const addItemToSession = async (data: ParsedQRData) => {
     if (!sessionId) return;
@@ -68,10 +72,20 @@ export default function CountingSession() {
         vendor: data.vendor,
       });
 
-      toast({
-        title: 'Item Scanned',
-        description: `Added ${data.tagNumber} (${data.pieces} pc${data.pieces > 1 ? 's' : ''})`,
-      });
+      const check = stockIndex ? checkScanAgainstStock(stockIndex, data.tagNumber) : { level: 'ok' as const };
+      if (check.level === 'warn') {
+        playWarningBeep();
+        toast({
+          title: '⚠ Check this piece',
+          description: `${check.message}. It was added; remove it if it doesn't belong here.`,
+          variant: 'destructive',
+        });
+      } else {
+        toast({
+          title: 'Item Scanned',
+          description: `Added ${data.tagNumber} (${data.pieces} pc${data.pieces > 1 ? 's' : ''})`,
+        });
+      }
 
       setHighlightedTag(null);
     } catch (error) {
@@ -111,6 +125,23 @@ export default function CountingSession() {
         variant: 'destructive',
       });
     }
+  };
+
+  const handleDeleteMany = async (itemIds: string[]) => {
+    if (!sessionId) return;
+    let failed = 0;
+    for (const itemId of itemIds) {
+      try {
+        await deleteItem.mutateAsync({ itemId, sessionId });
+      } catch {
+        failed++;
+      }
+    }
+    toast({
+      title: failed ? 'Some items could not be removed' : 'Items Removed',
+      description: `${itemIds.length - failed} removed${failed ? `, ${failed} failed` : ''}`,
+      variant: failed ? 'destructive' : 'default',
+    });
   };
 
   const handleExport = () => {
@@ -246,12 +277,22 @@ export default function CountingSession() {
 
         <SummaryStats items={items} />
 
+        <ErpComparison
+          sessionName={session.name}
+          items={items}
+          stock={stock}
+          onStockChange={setStock}
+          onDeleteItems={handleDeleteMany}
+        />
+
         <div className="space-y-2">
           <h2 className="text-lg font-semibold text-foreground">Scanned Items</h2>
           <ScannedItemsTable
             items={items}
             duplicateTagNumber={highlightedTag}
             onDelete={handleDeleteItem}
+            stockIndex={stockIndex}
+            onScan={isCompleted ? undefined : handleScan}
           />
         </div>
       </main>
@@ -264,4 +305,22 @@ export default function CountingSession() {
       />
     </div>
   );
+}
+
+function playWarningBeep() {
+  try {
+    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new Ctx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = 880;
+    gain.gain.value = 0.15;
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.35);
+    osc.onended = () => ctx.close();
+  } catch {
+    // no audio available
+  }
 }

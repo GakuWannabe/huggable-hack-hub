@@ -8,6 +8,13 @@
       "when": 1796647748416,
       "tag": "0000_restrict_to_signed_in_staff",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796654000000,
+      "tag": "0001_reopen_public_access",
+      "breakpoints": true
     }
   ]
 }

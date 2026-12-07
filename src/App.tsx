@@ -6,7 +6,6 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import CountingSession from "./pages/CountingSession";
 import NotFound from "./pages/NotFound";
-import { AuthGate } from "./components/AuthGate";
 
 const queryClient = new QueryClient();
 
@@ -15,7 +14,6 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <AuthGate>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Dashboard />} />
@@ -24,7 +22,6 @@ const App = () => (
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
-      </AuthGate>
     </TooltipProvider>
   </QueryClientProvider>
 );
