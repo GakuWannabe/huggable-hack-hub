@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Plus, Package } from 'lucide-react';
-import { useCountingSessions, useCreateSession, useDeleteSession } from '@/hooks/useCountingSessions';
+import { Plus, Package, Trash2 } from 'lucide-react';
+import { useCountingSessions, useCreateSession, useDeleteSession, useDeletedSessions, usePurgeExpiredRecycleBin } from '@/hooks/useCountingSessions';
+import { RECYCLE_BIN_DAYS } from '@/lib/recycleBin';
 import { CreateSessionDialog } from '@/components/CreateSessionDialog';
 import { SessionCard } from '@/components/SessionCard';
 import { useToast } from '@/hooks/use-toast';
@@ -15,6 +16,8 @@ export default function Dashboard() {
   const { data: sessions, isLoading } = useCountingSessions();
   const createSession = useCreateSession();
   const deleteSession = useDeleteSession();
+  const { data: deletedSessions = [] } = useDeletedSessions();
+  usePurgeExpiredRecycleBin();
 
   const handleCreateSession = async (name: string) => {
     try {
@@ -35,12 +38,12 @@ export default function Dashboard() {
   };
 
   const handleDeleteSession = async (sessionId: string, sessionName: string) => {
-    if (window.confirm(`Are you sure you want to delete "${sessionName}"? This cannot be undone.`)) {
+    if (window.confirm(`Move "${sessionName}" to the Recycle Bin? You can restore it within ${RECYCLE_BIN_DAYS} days.`)) {
       try {
         await deleteSession.mutateAsync(sessionId);
         toast({
-          title: 'Session Deleted',
-          description: `Deleted session: ${sessionName}`,
+          title: 'Moved to Recycle Bin',
+          description: `"${sessionName}" can be restored for ${RECYCLE_BIN_DAYS} days.`,
         });
       } catch (error) {
         toast({
@@ -66,10 +69,16 @@ export default function Dashboard() {
                 <p className="text-muted-foreground">QR Code Counting System</p>
               </div>
             </div>
-            <Button onClick={() => setShowCreateDialog(true)} size="lg">
-              <Plus className="h-5 w-5 mr-2" />
-              New Session
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="lg" onClick={() => navigate('/recycle-bin')}>
+                <Trash2 className="h-5 w-5 mr-2" />
+                Recycle Bin{deletedSessions.length ? ` (${deletedSessions.length})` : ''}
+              </Button>
+              <Button onClick={() => setShowCreateDialog(true)} size="lg">
+                <Plus className="h-5 w-5 mr-2" />
+                New Session
+              </Button>
+            </div>
           </div>
         </div>
       </header>

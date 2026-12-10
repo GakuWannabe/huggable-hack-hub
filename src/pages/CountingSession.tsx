@@ -9,6 +9,7 @@ import { SummaryStats } from '@/components/SummaryStats';
 import { ScannedItemsTable } from '@/components/ScannedItemsTable';
 import { DuplicateDialog } from '@/components/DuplicateDialog';
 import { ErpComparison } from '@/components/ErpComparison';
+import { DeletedTagsSheet } from '@/components/DeletedTagsSheet';
 import { useErpStock } from '@/hooks/useErpStock';
 import { checkScanAgainstStock } from '@/lib/erpStock';
 import { exportToExcel } from '@/lib/exportToExcel';
@@ -115,8 +116,8 @@ export default function CountingSession() {
     try {
       await deleteItem.mutateAsync({ itemId, sessionId });
       toast({
-        title: 'Item Removed',
-        description: 'Item has been removed from the session',
+        title: 'Moved to Deleted tags',
+        description: 'You can restore it from "Deleted tags" at the top.',
       });
     } catch (error) {
       toast({
@@ -138,8 +139,8 @@ export default function CountingSession() {
       }
     }
     toast({
-      title: failed ? 'Some items could not be removed' : 'Items Removed',
-      description: `${itemIds.length - failed} removed${failed ? `, ${failed} failed` : ''}`,
+      title: failed ? 'Some items could not be removed' : 'Moved to Deleted tags',
+      description: `${itemIds.length - failed} removed${failed ? `, ${failed} failed` : ''}. Restore them from "Deleted tags".`,
       variant: failed ? 'destructive' : 'default',
     });
   };
@@ -242,7 +243,8 @@ export default function CountingSession() {
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <DeletedTagsSheet sessionId={session.id} activeItems={items} />
               <Button variant="outline" onClick={handleExportForPrime}>
                 <FileText className="h-4 w-4 mr-2" />
                 Export for Prime

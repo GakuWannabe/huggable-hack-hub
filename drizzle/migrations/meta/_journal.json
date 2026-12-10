@@ -22,6 +22,13 @@
       "when": 1796655649319,
       "tag": "0002_reopen_access_without_signin",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796906000000,
+      "tag": "0003_recycle_bin",
+      "breakpoints": true
     }
   ]
 }

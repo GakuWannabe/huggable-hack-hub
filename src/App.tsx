@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import CountingSession from "./pages/CountingSession";
 import NotFound from "./pages/NotFound";
+import RecycleBin from "./pages/RecycleBin";
 
 const queryClient = new QueryClient();
 
@@ -18,6 +19,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/session/:sessionId" element={<CountingSession />} />
+          <Route path="/recycle-bin" element={<RecycleBin />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

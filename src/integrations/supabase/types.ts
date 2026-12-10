@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           completed_at: string | null
           created_at: string
+          deleted_at: string | null
           id: string
           name: string
           status: string
@@ -26,6 +27,7 @@ export type Database = {
         Insert: {
           completed_at?: string | null
           created_at?: string
+          deleted_at?: string | null
           id?: string
           name: string
           status?: string
@@ -33,6 +35,7 @@ export type Database = {
         Update: {
           completed_at?: string | null
           created_at?: string
+          deleted_at?: string | null
           id?: string
           name?: string
           status?: string
@@ -42,6 +45,7 @@ export type Database = {
       scanned_items: {
         Row: {
           charge_type: string | null
+          deleted_at: string | null
           gross_weight: number
           id: string
           making_charges: number | null
@@ -56,6 +60,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           charge_type?: string | null
+          deleted_at?: string | null
           gross_weight: number
           id?: string
           making_charges?: number | null
@@ -69,6 +74,7 @@ export type Database = {
         }
         Update: {
           charge_type?: string | null
+          deleted_at?: string | null
           gross_weight?: number
           id?: string
           making_charges?: number | null
@@ -95,7 +101,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      purge_expired_recycle_bin: { Args: never; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
