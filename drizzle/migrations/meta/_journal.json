@@ -29,6 +29,13 @@
       "when": 1796906000000,
       "tag": "0003_recycle_bin",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796910476667,
+      "tag": "0004_recycle_bin_apply",
+      "breakpoints": true
     }
   ]
 }
